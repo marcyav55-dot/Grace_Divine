@@ -6,14 +6,6 @@ import ProductCard from "./ProductCard";
 import { enrichProducts } from "../utils/productEnrichment";
 import "./boutique-preview.css";
 
-const CATEGORY_FILTERS = [
-  { id: "tous", label: "Tout" },
-  { id: "equipements", label: "Équipements" },
-  { id: "outillage", label: "Outillage" },
-  { id: "materiaux", label: "Matériaux" },
-  { id: "securite", label: "Sécurité" },
-];
-
 export default function BoutiquePreview() {
   const navigate = useNavigate();
   const { addItem } = useCart();
@@ -41,17 +33,22 @@ export default function BoutiquePreview() {
     [rawProducts]
   );
 
+  const categories = useMemo(() => {
+    const unique = new Map();
+    products.forEach((product) => {
+      if (product.category?.slug) {
+        unique.set(product.category.slug, product.category.name || product.category.slug);
+      }
+    });
+    return Array.from(unique, ([id, label]) => ({ id, label }));
+  }, [products]);
+
   const filtered = useMemo(() => {
     if (selectedCategory === "tous") return products;
-    return products.filter(
-      (p) => p.category?.slug === selectedCategory || p.slug === selectedCategory
-    );
+    return products.filter((product) => product.category?.slug === selectedCategory);
   }, [products, selectedCategory]);
 
-  const preview = useMemo(
-    () => [...filtered].sort((a, b) => b.popularityScore - a.popularityScore).slice(0, 4),
-    [filtered]
-  );
+  const preview = useMemo(() => filtered.slice(0, 4), [filtered]);
 
   const handleAdd = (product) => {
     addItem(product);
@@ -68,7 +65,7 @@ export default function BoutiquePreview() {
       </div>
 
       <div className="shop-preview-chips">
-        {CATEGORY_FILTERS.map((c) => (
+        {[{ id: "tous", label: "Tout" }, ...categories].map((c) => (
           <button
             key={c.id}
             className={`shop-preview-chip ${selectedCategory === c.id ? "is-active" : ""}`}
