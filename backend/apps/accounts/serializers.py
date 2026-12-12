@@ -3,20 +3,23 @@ from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
+
 class UserSerializer(serializers.ModelSerializer):
     """Sérialiseur pour les données utilisateur."""
+
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'role', 'phone')
+        fields = ("id", "username", "email", "role", "phone")
+
 
 class RegisterSerializer(serializers.ModelSerializer):
-    """Sérialiseur pour l'inscription."""
+    """Inscription publique : le rôle est toujours attribué côté serveur."""
+
     class Meta:
         model = User
-        fields = ('username', 'email', 'password', 'role')
-        extra_kwargs = {'password': {'write_only': True}} # Le mot de passe ne doit jamais être renvoyé en lecture
+        fields = ("username", "email", "password")
+        extra_kwargs = {"password": {"write_only": True}}
 
     def create(self, validated_data):
-        # Création de l'utilisateur avec hachage du mot de passe
-        user = User.objects.create_user(**validated_data)
-        return user
+        # Ne jamais accepter un rôle fourni par le client.
+        return User.objects.create_user(role="client", **validated_data)
