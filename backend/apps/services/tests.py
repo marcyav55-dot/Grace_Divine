@@ -35,5 +35,5 @@ class ProductPermissionsTests(APITestCase):
         products = self.client.get("/api/services/list/")
         self.assertEqual(categories.status_code, 200)
         self.assertEqual(products.status_code, 200)
-        self.assertEqual(categories.data["results"][0]["slug"], "informatique")
-        self.assertEqual(products.data["results"][0]["name"], "Souris")
+        self.assertEqual(categories.data[0]["slug"], "informatique")
+        self.assertEqual(products.data[0]["name"], "Souris")
