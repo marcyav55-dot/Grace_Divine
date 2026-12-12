@@ -14,6 +14,9 @@ class ProductImageSerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     """Sérialiseur pour les services/produits."""
     category = CategorySerializer(read_only=True)
+    category_id = serializers.PrimaryKeyRelatedField(
+        source="category", queryset=Category.objects.all(), write_only=True
+    )
     gallery_images = ProductImageSerializer(many=True, read_only=True)
 
     class Meta:

@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { WHATSAPP_NUMBER, LOCATION, SECOND_PHONE, EMAIL } from "../data/siteData";
+import { api } from "../services/api";
 
 export default function Contact() {
   const [form, setForm] = useState({ nom: "", telephone: "", message: "" });
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -12,16 +14,15 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
+    setSubmitting(true);
     try {
-      const res = await fetch("http://localhost:8000/api/contact/send/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) throw new Error("Erreur lors de l'envoi");
+      await api.sendContact(form);
       setSent(true);
+      setForm({ nom: "", telephone: "", message: "" });
     } catch (err) {
-      setError("Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp.");
+      setError(err.status === 429 ? "Trop de messages envoyés. Réessayez plus tard." : (err.message || "Erreur lors de l'envoi."));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -98,15 +99,16 @@ export default function Contact() {
                   value={form.telephone} onChange={handleChange} required />
                 <textarea className="contact-input" style={{ ...inputStyle, minHeight: 130, resize: "vertical" }}
                   name="message" placeholder="Votre message"
-                  value={form.message} onChange={handleChange} required />
-                <button type="submit" className="contact-submit" style={{
+                  value={form.message} onChange={handleChange} maxLength={5000} required />
+                {error && <p role="alert" style={{ color: "#dc2626", fontSize: 13 }}>{error}</p>}
+                <button type="submit" className="contact-submit" disabled={submitting} style={{
                   background: "linear-gradient(135deg, #1d4ed8, #1e3a8a)",
                   color: "#fff", border: "none", borderRadius: 999,
                   padding: "14px 0", fontWeight: 800, fontSize: 14,
                   letterSpacing: 1, cursor: "pointer",
                   boxShadow: "0 6px 20px rgba(29,78,216,0.35)",
                 }}>
-                  ENVOYER
+                  {submitting ? "ENVOI..." : "ENVOYER"}
                 </button>
               </form>
             )}

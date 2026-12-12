@@ -1,35 +1,58 @@
-from rest_framework import viewsets, permissions
+from rest_framework import mixins, permissions, viewsets
 from rest_framework.response import Response
-from .models import ServiceSlide, Article, PushSubscription
-from .serializers import ServiceSlideSerializer, ArticleSerializer, PushSubscriptionSerializer
+from rest_framework.throttling import ScopedRateThrottle
+
+from core.permissions import IsStaffOrReadOnly
+from .models import Article, PushSubscription, ServiceSlide
+from .serializers import (
+    ArticleSerializer,
+    PushSubscriptionSerializer,
+    ServiceSlideSerializer,
+)
 
 
 class ServiceSlideViewSet(viewsets.ModelViewSet):
-    """API pour gérer les slides (Lecture libre, Modification admin)."""
-    queryset = ServiceSlide.objects.filter(is_active=True)
+    """Lecture publique des slides actifs ; gestion réservée au personnel."""
+
     serializer_class = ServiceSlideSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [IsStaffOrReadOnly]
+
+    def get_queryset(self):
+        queryset = ServiceSlide.objects.all()
+        if self.request.user.is_staff:
+            return queryset
+        return queryset.filter(is_active=True)
 
 
 class ArticleViewSet(viewsets.ModelViewSet):
-    """API pour gérer les articles de blog (Lecture libre, Modification admin)."""
-    queryset = Article.objects.filter(is_published=True)
+    """Lecture publique des articles publiés ; gestion réservée au personnel."""
+
     serializer_class = ArticleSerializer
-    lookup_field = 'slug'
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    lookup_field = "slug"
+    permission_classes = [IsStaffOrReadOnly]
+
+    def get_queryset(self):
+        queryset = Article.objects.all()
+        if self.request.user.is_staff:
+            return queryset
+        return queryset.filter(is_published=True)
 
 
-class PushSubscriptionViewSet(viewsets.ModelViewSet):
-    """API pour enregistrer les abonnements aux notifications push."""
+class PushSubscriptionViewSet(
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Autorise l'inscription push publique, sans exposer les abonnements."""
+
     queryset = PushSubscription.objects.all()
     serializer_class = PushSubscriptionSerializer
-    permission_classes = [permissions.AllowAny]  # tout visiteur peut s'abonner
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "push_subscriptions"
 
     def create(self, request, *args, **kwargs):
-        # Évite les doublons : si l'endpoint existe déjà, on le renvoie tel quel
         endpoint = request.data.get("endpoint")
-        existing = PushSubscription.objects.filter(endpoint=endpoint).first()
-        if existing:
-            serializer = self.get_serializer(existing)
-            return Response(serializer.data, status=200)
+        if endpoint and PushSubscription.objects.filter(endpoint=endpoint).exists():
+            # Ne pas renvoyer les clés d'authentification d'un abonnement existant.
+            return Response({"detail": "Subscription already exists."}, status=200)
         return super().create(request, *args, **kwargs)

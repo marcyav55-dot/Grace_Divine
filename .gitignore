@@ -9,3 +9,10 @@ dist/
 .DS_Store
 *.log
 media/
+
+.venv/
+.pytest_cache/
+.coverage
+staticfiles/
+*.egg-info/
+.vite/

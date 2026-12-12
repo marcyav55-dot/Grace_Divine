@@ -4,7 +4,7 @@ from .models import PageVisit
 class VisitTrackerMiddleware:
     """Enregistre chaque requête GET vers une page (hors admin et API) dans PageVisit."""
 
-    IGNORED_PREFIXES = ("/admin", "/api", "/static", "/media", "/favicon.ico")
+    IGNORED_PREFIXES = ("/admin", "/marcus", "/api", "/static", "/media", "/favicon.ico")
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -25,7 +25,5 @@ class VisitTrackerMiddleware:
         return response
 
     def _get_client_ip(self, request):
-        forwarded = request.META.get("HTTP_X_FORWARDED_FOR")
-        if forwarded:
-            return forwarded.split(",")[0].strip()
+        # X-Forwarded-For peut être fourni par le client et usurpé.
         return request.META.get("REMOTE_ADDR")

@@ -1,67 +1,88 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../services/api";
-
-const VAPID_PUBLIC_KEY = "BNmnz4gpRw8FnecZ40Pj2-dakxJkCkENAlePGGuyL2Ptei7aOE10nduR1vsREWrnCzKrVsEYf-gjjtTlhizvV6Q";
 
 function urlBase64ToUint8Array(base64String) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const rawData = window.atob(base64);
-  return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+  return Uint8Array.from([...rawData].map((character) => character.charCodeAt(0)));
 }
 
 function getInitialStatus() {
-  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
-    return "unsupported";
-  }
-  if (Notification.permission === "granted") return "subscribed";
+  if (
+    typeof window === "undefined" ||
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window) ||
+    typeof Notification === "undefined"
+  ) return "unsupported";
   if (Notification.permission === "denied") return "denied";
+  if (Notification.permission === "granted") return "syncing";
   return "idle";
+}
+
+async function saveSubscription(subscription) {
+  const raw = subscription.toJSON();
+  if (!raw.endpoint || !raw.keys?.p256dh || !raw.keys?.auth) {
+    throw new Error("Abonnement push incomplet.");
+  }
+  await api.post("/api/content/push-subscriptions/", {
+    endpoint: raw.endpoint,
+    p256dh: raw.keys.p256dh,
+    auth: raw.keys.auth,
+  });
 }
 
 export default function NotificationOptIn() {
   const [status, setStatus] = useState(getInitialStatus);
+
+  useEffect(() => {
+    if (status !== "syncing") return undefined;
+    let active = true;
+    navigator.serviceWorker.ready
+      .then((registration) => registration.pushManager.getSubscription())
+      .then(async (subscription) => {
+        if (!subscription) {
+          if (active) setStatus("idle");
+          return;
+        }
+        await saveSubscription(subscription);
+        if (active) setStatus("subscribed");
+      })
+      .catch(() => {
+        if (active) setStatus("idle");
+      });
+    return () => { active = false; };
+  }, [status]);
 
   const handleSubscribe = async () => {
     setStatus("asking");
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        setStatus("denied");
+        setStatus(permission === "denied" ? "denied" : "idle");
         return;
       }
 
+      const pushConfig = await api.get("/api/content/push-config/");
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        applicationServerKey: urlBase64ToUint8Array(pushConfig.vapid_public_key),
       });
-
-      const raw = subscription.toJSON();
-      await fetch(`${api.baseUrl}/api/content/push-subscriptions/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          endpoint: raw.endpoint,
-          p256dh: raw.keys.p256dh,
-          auth: raw.keys.auth,
-        }),
-      });
-
+      await saveSubscription(subscription);
       setStatus("subscribed");
-    } catch (err) {
-      console.error("Erreur abonnement notifications:", err);
-      setStatus("denied");
+    } catch (error) {
+      console.error("Erreur abonnement notifications:", error);
+      setStatus("idle");
     }
   };
 
-  if (status === "unsupported" || status === "subscribed") return null;
+  if (["unsupported", "subscribed", "syncing", "denied"].includes(status)) return null;
 
   return (
     <div style={{
       position: "fixed", bottom: 16, left: 16, right: 16, zIndex: 999,
-      maxWidth: 420, margin: "0 auto",
-      background: "#0a1e50", color: "#fff",
+      maxWidth: 420, margin: "0 auto", background: "#0a1e50", color: "#fff",
       borderRadius: 12, padding: "16px 20px",
       boxShadow: "0 8px 30px rgba(0,0,0,0.3)",
       display: "flex", alignItems: "center", gap: 12,

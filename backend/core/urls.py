@@ -2,9 +2,11 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from core.health import health_check
 
 # Routage principal du projet Grâce Divine Multiservices
 urlpatterns = [
+    path('api/health/', health_check, name='api-health'),
     # Administration Django
     path('marcus/', admin.site.urls),
     

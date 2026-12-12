@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
-  const [form, setForm] = useState({ username: "", email: "", password: "", role: "client" });
+  const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
@@ -58,7 +58,7 @@ export default function Register() {
               value={form.username} onChange={handleChange} required />
             <input style={inputStyle} type="email" name="email" placeholder="Email"
               value={form.email} onChange={handleChange} required />
-            <input style={inputStyle} type="password" name="password" placeholder="Mot de passe"
+            <input style={inputStyle} type="password" name="password" placeholder="Mot de passe (12 caractères minimum)" minLength={12}
               value={form.password} onChange={handleChange} required />
 
             {error && (

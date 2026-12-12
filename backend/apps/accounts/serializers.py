@@ -1,22 +1,36 @@
-from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from rest_framework import serializers
 
 User = get_user_model()
 
+
 class UserSerializer(serializers.ModelSerializer):
-    """Sérialiseur pour les données utilisateur."""
     class Meta:
         model = User
-        fields = ('id', 'username', 'email', 'role', 'phone')
+        fields = ("id", "username", "email", "role", "phone")
+
 
 class RegisterSerializer(serializers.ModelSerializer):
-    """Sérialiseur pour l'inscription."""
+    password = serializers.CharField(
+        write_only=True,
+        trim_whitespace=False,
+        min_length=12,
+        style={"input_type": "password"},
+    )
+
     class Meta:
         model = User
-        fields = ('username', 'email', 'password', 'role')
-        extra_kwargs = {'password': {'write_only': True}} # Le mot de passe ne doit jamais être renvoyé en lecture
+        fields = ("username", "email", "password")
+        extra_kwargs = {
+            "username": {"trim_whitespace": True},
+            "email": {"required": True},
+        }
+
+    def validate_password(self, value):
+        validate_password(value)
+        return value
 
     def create(self, validated_data):
-        # Création de l'utilisateur avec hachage du mot de passe
-        user = User.objects.create_user(**validated_data)
-        return user
+        # Le rôle public est toujours défini côté serveur.
+        return User.objects.create_user(role="client", **validated_data)
