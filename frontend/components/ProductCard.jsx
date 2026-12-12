@@ -34,7 +34,7 @@ export default function ProductCard({ product, onAdd, isAdded }) {
 
   const badgeInfo = BADGES[product.badge];
   const priceUSD = Number(product.price).toFixed(2);
-  const oldPriceUSD = product.oldPrice ? Number(product.oldPrice).toFixed(2) : null;
+  const oldPriceUSD = product.old_price ? Number(product.old_price).toFixed(2) : null;
 
   const handleOpenViewer = () => {
     // Ignore les clics fantômes qui suivent immédiatement une fermeture
