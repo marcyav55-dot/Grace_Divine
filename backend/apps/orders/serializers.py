@@ -65,7 +65,7 @@ class OrderSerializer(serializers.ModelSerializer):
             total += unit_price * quantity
             lines.append(
                 OrderItem(
-                                        product=product,
+                    product=product,
                     product_name=product.name,
                     unit_price=unit_price,
                     quantity=quantity,
