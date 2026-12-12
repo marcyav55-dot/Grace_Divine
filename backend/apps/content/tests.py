@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from .models import Article
@@ -37,6 +38,12 @@ class ContentPermissionsTests(APITestCase):
         response = self.client.get("/api/content/articles/")
         self.assertEqual(response.status_code, 200)
         self.assertEqual([article["slug"] for article in response.data], ["publie"])
+
+    @override_settings(VAPID_PUBLIC_KEY='public-test-key')
+    def test_public_push_config_returns_configured_key(self):
+        response = self.client.get('/api/content/push-config/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['vapid_public_key'], 'public-test-key')
 
     def test_public_push_subscription_cannot_list_or_delete_subscriptions(self):
         create = self.client.post(
