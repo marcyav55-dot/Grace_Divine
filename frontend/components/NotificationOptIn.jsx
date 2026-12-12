@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { api } from "../services/api";
 
-const VAPID_PUBLIC_KEY = "BNmnz4gpRw8FnecZ40Pj2-dakxJkCkENAlePGGuyL2Ptei7aOE10nduR1vsREWrnCzKrVsEYf-gjjtTlhizvV6Q";
-
 function urlBase64ToUint8Array(base64String) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -11,7 +9,7 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 function getInitialStatus() {
-  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window) || typeof Notification === "undefined") {
     return "unsupported";
   }
   if (Notification.permission === "granted") return "subscribed";
@@ -31,10 +29,11 @@ export default function NotificationOptIn() {
         return;
       }
 
+      const pushConfig = await api.get("/api/content/push-config/");
       const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        applicationServerKey: urlBase64ToUint8Array(pushConfig.vapid_public_key),
       });
 
       const raw = subscription.toJSON();
