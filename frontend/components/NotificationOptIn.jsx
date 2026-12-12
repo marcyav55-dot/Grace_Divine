@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { api } from "../services/api";
 
 const VAPID_PUBLIC_KEY = "BNmnz4gpRw8FnecZ40Pj2-dakxJkCkENAlePGGuyL2Ptei7aOE10nduR1vsREWrnCzKrVsEYf-gjjtTlhizvV6Q";
@@ -38,14 +38,11 @@ export default function NotificationOptIn() {
       });
 
       const raw = subscription.toJSON();
-      await fetch(`${api.baseUrl}/api/content/push-subscriptions/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          endpoint: raw.endpoint,
-          p256dh: raw.keys.p256dh,
-          auth: raw.keys.auth,
-        }),
+      if (!raw.keys?.p256dh || !raw.keys?.auth || !raw.endpoint) throw new Error("Abonnement push incomplet.");
+      await api.post("/api/content/push-subscriptions/", {
+        endpoint: raw.endpoint,
+        p256dh: raw.keys.p256dh,
+        auth: raw.keys.auth,
       });
 
       setStatus("subscribed");
