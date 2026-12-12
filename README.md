@@ -53,7 +53,7 @@ Vite démarre normalement sur `http://localhost:5173`. En développement, l'API 
 | GET | `/api/content/slides/` | Public | Slides actifs |
 | GET | `/api/content/articles/` | Public | Articles publiés |
 | GET | `/api/content/articles/{slug}/` | Public | Article publié |
-| POST | `/api/content/push-config/` | Public | Clé publique VAPID |
+| GET | `/api/content/push-config/` | Public | Clé publique VAPID |
 | POST | `/api/content/push-subscriptions/` | Public, limité | Enregistrer un abonnement push |
 | GET/POST | `/api/orders/` | JWT | Lire ses commandes / créer une commande |
 | GET | `/api/orders/{id}/` | JWT propriétaire | Lire une commande |
