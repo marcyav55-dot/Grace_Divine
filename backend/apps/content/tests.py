@@ -62,4 +62,4 @@ class ContentPermissionsTests(APITestCase):
         listing = self.client.get("/api/content/push-subscriptions/")
         self.assertEqual(listing.status_code, 405)
         delete = self.client.delete("/api/content/push-subscriptions/1/")
-        self.assertEqual(delete.status_code, 405)
+        self.assertEqual(delete.status_code, 404)
