@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { authApi } from "../services/api";
 
 const AuthContext = createContext(null);
@@ -8,29 +8,33 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     const loadUser = async () => {
-      if (authApi.isLoggedIn()) {
-        try {
+      try {
+        if (authApi.isLoggedIn()) {
           const profile = await authApi.getProfile();
-          setUser(profile);
-        } catch {
-          authApi.logout();
+          if (active) setUser(profile);
         }
+      } catch {
+        authApi.logout();
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     };
     loadUser();
+    return () => { active = false; };
   }, []);
 
   const login = async (username, password) => {
     await authApi.login(username, password);
     const profile = await authApi.getProfile();
     setUser(profile);
+    return profile;
   };
 
   const register = async (data) => {
     await authApi.register(data);
-    await login(data.username, data.password);
+    return login(data.username, data.password);
   };
 
   const logout = () => {
@@ -46,5 +50,7 @@ export function AuthProvider({ children }) {
 }
 
 export function useAuth() {
-  return useContext(AuthContext);
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth doit être utilisé dans AuthProvider.");
+  return context;
 }
