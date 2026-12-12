@@ -1,18 +1,27 @@
-from rest_framework import generics, permissions
-from rest_framework.response import Response
-from .serializers import RegisterSerializer, UserSerializer
 from django.contrib.auth import get_user_model
+from rest_framework import generics, permissions
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+from .serializers import RegisterSerializer, UserSerializer
 
 User = get_user_model()
 
+
 class RegisterView(generics.CreateAPIView):
-    """Vue pour l'inscription des utilisateurs."""
     queryset = User.objects.all()
-    permission_classes = (permissions.AllowAny,) # Tout le monde peut s'inscrire
+    permission_classes = (permissions.AllowAny,)
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth_register"
     serializer_class = RegisterSerializer
 
+
+class LoginView(TokenObtainPairView):
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "auth_login"
+
+
 class ProfileView(generics.RetrieveAPIView):
-    """Vue pour récupérer le profil de l'utilisateur connecté."""
     permission_classes = (permissions.IsAuthenticated,)
     serializer_class = UserSerializer
 
