@@ -9,6 +9,7 @@ import Apropos from "./pages/Apropos";
 import Services from "./pages/Services";
 import Boutique from "./pages/Boutique";
 import Blog from "./pages/Blog";
+import ArticleDetail from "./pages/ArticleDetail";
 import Contact from "./pages/Contact";
 import Panier from "./pages/Panier";
 import Login from "./pages/Login";
@@ -55,6 +56,7 @@ export default function App() {
 
             {/* Blog */}
             <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<ArticleDetail />} />
 
             {/* Contact */}
             <Route path="/contact" element={<Contact />} />
