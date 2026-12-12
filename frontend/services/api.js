@@ -72,9 +72,8 @@ export const api = {
   post: (endpoint, body) => request(endpoint, { method: "POST", body }),
   getServices: (params = {}) => api.get("/api/services/list/", params),
   getServiceBySlug: async (slug) => {
-    const result = await api.get("/api/services/list/", { search: slug });
-    const products = Array.isArray(result) ? result : result.results || [];
-    return products.find((product) => product.slug === slug || product.name === slug) || null;
+    const products = await api.getServices();
+    return products.find((product) => product.category?.slug === slug) || null;
   },
   getCategories: () => api.get("/api/services/categories/"),
   getSlides: () => api.get("/api/content/slides/"),
