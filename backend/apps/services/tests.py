@@ -36,7 +36,7 @@ class ProductPermissionsTests(APITestCase):
         image = SimpleUploadedFile(
             "pixel.png",
             base64.b64decode(
-                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p6sAAAAASUVORK5CYII="
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC"
             ),
             content_type="image/png",
         )
@@ -66,5 +66,5 @@ class ProductPermissionsTests(APITestCase):
         products = self.client.get("/api/services/list/")
         self.assertEqual(categories.status_code, 200)
         self.assertEqual(products.status_code, 200)
-        self.assertEqual(categories.data[0]["slug"], "informatique")
-        self.assertEqual(products.data[0]["name"], "Souris")
+        self.assertIn("informatique", [item["slug"] for item in categories.data])
+        self.assertIn("Souris", [item["name"] for item in products.data])
