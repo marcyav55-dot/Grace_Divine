@@ -48,6 +48,7 @@ Vite démarre normalement sur `http://localhost:5173`. En développement, l'API 
 | POST | `/api/auth/refresh/` | Public | Renouvellement JWT |
 | GET | `/api/auth/profile/` | JWT | Profil courant |
 | GET | `/api/services/categories/` | Public | Catégories |
+| POST/PUT/PATCH/DELETE | `/api/services/categories/` | Personnel Django | Gestion des catégories |
 | GET | `/api/services/list/` | Public | Produits et services |
 | POST/PUT/PATCH/DELETE | `/api/services/list/` | Personnel Django | Gestion du catalogue |
 | GET | `/api/content/slides/` | Public | Slides actifs |
