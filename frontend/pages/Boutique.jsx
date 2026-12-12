@@ -18,8 +18,6 @@ const PRICE_RANGES = [
 
 const SORT_OPTIONS = [
   { id: "pertinence", label: "Pertinence" },
-  { id: "popularite", label: "Popularité" },
-  { id: "nouveaute", label: "Nouveautés" },
   { id: "prix-asc", label: "Prix croissant" },
   { id: "prix-desc", label: "Prix décroissant" },
 ];
@@ -103,20 +101,27 @@ export default function Boutique() {
     );
   }, [products, selectedCategory]);
 
+  // Ces sections n'apparaissent que lorsque l'API fournit les données réelles.
   const popularProducts = useMemo(
-    () => [...categoryFiltered].sort((a, b) => b.popularityScore - a.popularityScore).slice(0, 10),
+    () => [...categoryFiltered]
+      .filter((p) => Number.isFinite(Number(p.popularity_score)))
+      .sort((a, b) => Number(b.popularity_score) - Number(a.popularity_score))
+      .slice(0, 10),
     [categoryFiltered]
   );
   const newProducts = useMemo(
-    () => categoryFiltered.filter((p) => p.isNew).slice(0, 10),
+    () => [...categoryFiltered]
+      .filter((p) => p.created_at)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+      .slice(0, 10),
     [categoryFiltered]
   );
   const promoProducts = useMemo(
-    () => categoryFiltered.filter((p) => p.badge === "promo").slice(0, 10),
+    () => categoryFiltered.filter((p) => Number(p.old_price) > Number(p.price)).slice(0, 10),
     [categoryFiltered]
   );
   const recommendedProducts = useMemo(
-    () => [...categoryFiltered].filter((p) => p.rating >= 4.3).slice(0, 10),
+    () => [...categoryFiltered].filter((p) => Number(p.rating) >= 4.3).slice(0, 10),
     [categoryFiltered]
   );
 
@@ -153,8 +158,6 @@ export default function Boutique() {
     const sorted = [...list];
     if (sortBy === "prix-asc") sorted.sort((a, b) => a.price - b.price);
     else if (sortBy === "prix-desc") sorted.sort((a, b) => b.price - a.price);
-    else if (sortBy === "popularite") sorted.sort((a, b) => b.popularityScore - a.popularityScore);
-    else if (sortBy === "nouveaute") sorted.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
 
     return sorted;
   }, [products, selectedCategory, searchQuery, priceRange, sortBy]);
