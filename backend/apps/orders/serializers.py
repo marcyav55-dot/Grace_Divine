@@ -56,7 +56,6 @@ class OrderSerializer(serializers.ModelSerializer):
                 {"items": "Un ou plusieurs produits sont introuvables ou non achetables."}
             )
 
-        order = Order.objects.create(user=self.context["request"].user, total_price=Decimal("0.00"))
         total = Decimal("0.00")
         lines = []
         for requested in requested_items:
@@ -73,7 +72,15 @@ class OrderSerializer(serializers.ModelSerializer):
                     quantity=quantity,
                 )
             )
+        total = total.quantize(Decimal("0.01"))
+        if total > Decimal("99999999.99"):
+            raise serializers.ValidationError({"items": "Le montant total dépasse la limite autorisée."})
+
+        order = Order.objects.create(
+            user=self.context["request"].user,
+            total_price=total,
+        )
+        for line in lines:
+            line.order = order
         OrderItem.objects.bulk_create(lines)
-        order.total_price = total.quantize(Decimal("0.01"))
-        order.save(update_fields=("total_price",))
         return order
