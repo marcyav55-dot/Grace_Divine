@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { WHATSAPP_NUMBER, LOCATION, SECOND_PHONE, EMAIL } from "../data/siteData";
+import { api } from "../services/api";
 
 export default function Contact() {
   const [form, setForm] = useState({ nom: "", telephone: "", message: "" });
@@ -13,12 +14,7 @@ export default function Contact() {
     e.preventDefault();
     setError(null);
     try {
-      const res = await fetch("http://localhost:8000/api/contact/send/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      if (!res.ok) throw new Error("Erreur lors de l'envoi");
+      await api.sendContact(form);
       setSent(true);
     } catch (err) {
       setError("Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp.");
