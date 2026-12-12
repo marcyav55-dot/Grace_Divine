@@ -1,22 +1,31 @@
 from rest_framework import serializers
-from .models import ServiceSlide, Article, PageVisit, PushSubscription
+
+from .models import ServiceSlide, Article, PushSubscription
 
 
 class ServiceSlideSerializer(serializers.ModelSerializer):
-    """Sérialiseur pour les slides du carrousel."""
     class Meta:
         model = ServiceSlide
-        fields = '__all__'
+        fields = "__all__"
+        read_only_fields = ("id", "created_at")
 
 
 class ArticleSerializer(serializers.ModelSerializer):
-    """Sérialiseur pour les articles de blog."""
     class Meta:
         model = Article
-        fields = ['id', 'title', 'slug', 'excerpt', 'content', 'image', 'author', 'published_at']
+        fields = (
+            "id", "title", "slug", "excerpt", "content", "image",
+            "author", "is_published", "created_at", "published_at",
+        )
+        read_only_fields = ("id", "created_at", "published_at")
 
 
 class PushSubscriptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = PushSubscription
-        fields = ['id', 'endpoint', 'p256dh', 'auth']
+        fields = ("id", "endpoint", "p256dh", "auth")
+        read_only_fields = ("id",)
+        extra_kwargs = {
+            "p256dh": {"write_only": True},
+            "auth": {"write_only": True},
+        }
