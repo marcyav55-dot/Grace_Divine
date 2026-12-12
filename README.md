@@ -79,6 +79,7 @@ Configurer les deux variables `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` côté b
 ```bash
 cd backend
 python manage.py check
+python manage.py collectstatic --noinput
 python manage.py makemigrations --check --dry-run
 python manage.py test
 
