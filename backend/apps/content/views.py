@@ -1,5 +1,6 @@
 from rest_framework import mixins, permissions, viewsets
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 
 from core.permissions import IsStaffOrReadOnly
 from .models import Article, PushSubscription, ServiceSlide
@@ -46,6 +47,8 @@ class PushSubscriptionViewSet(
     queryset = PushSubscription.objects.all()
     serializer_class = PushSubscriptionSerializer
     permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "push_subscriptions"
 
     def create(self, request, *args, **kwargs):
         endpoint = request.data.get("endpoint")
