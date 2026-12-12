@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
 
+from .models import Article
+
 
 class ContentPermissionsTests(APITestCase):
     def test_authenticated_non_staff_user_cannot_modify_slides(self):
@@ -27,6 +29,15 @@ class ContentPermissionsTests(APITestCase):
         )
         self.assertEqual(response.status_code, 403)
 
+    def test_public_api_only_lists_published_articles(self):
+        Article.objects.create(title="Brouillon", slug="brouillon", content="Privé")
+        Article.objects.create(
+            title="Publié", slug="publie", content="Public", is_published=True
+        )
+        response = self.client.get("/api/content/articles/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([article["slug"] for article in response.data], ["publie"])
+
     def test_public_push_subscription_cannot_list_or_delete_subscriptions(self):
         create = self.client.post(
             "/api/content/push-subscriptions/",
@@ -38,11 +49,10 @@ class ContentPermissionsTests(APITestCase):
             format="json",
         )
         self.assertEqual(create.status_code, 201)
+        self.assertNotIn("p256dh", create.data)
+        self.assertNotIn("auth", create.data)
 
         listing = self.client.get("/api/content/push-subscriptions/")
         self.assertEqual(listing.status_code, 405)
-
-        delete = self.client.delete(
-            "/api/content/push-subscriptions/1/"
-        )
+        delete = self.client.delete("/api/content/push-subscriptions/1/")
         self.assertEqual(delete.status_code, 405)
