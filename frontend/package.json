@@ -7,9 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "jest --runInBand",
-    "test:watch": "jest --watch",
-    "test:ci": "jest --coverage --runInBand",
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "test:ci": "node --test",
     "test:coverage": "jest --coverage"
   },
   "dependencies": {
