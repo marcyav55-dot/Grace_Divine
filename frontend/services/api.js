@@ -1,6 +1,6 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
-async function request(endpoint, { method = "GET", body, headers = {} } = {}) {
+async function request(endpoint, { method = "GET", body, headers = {} } = {}, allowRefresh = true) {
   const token = typeof localStorage !== "undefined"
     ? localStorage.getItem("access_token")
     : null;
@@ -19,6 +19,31 @@ async function request(endpoint, { method = "GET", body, headers = {} } = {}) {
   });
 
   if (response.status === 204) return null;
+  if (
+    response.status === 401 && allowRefresh &&
+    !["/api/auth/login/", "/api/auth/register/", "/api/auth/refresh/"].includes(endpoint)
+  ) {
+    const refresh = localStorage.getItem("refresh_token");
+    if (refresh) {
+      try {
+        const refreshResponse = await fetch(`${API_BASE_URL}/api/auth/refresh/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ refresh }),
+        });
+        if (refreshResponse.ok) {
+          const refreshed = await refreshResponse.json();
+          localStorage.setItem("access_token", refreshed.access);
+          return request(endpoint, { method, body, headers }, false);
+        }
+      } catch {
+        // La session sera nettoyée ci-dessous.
+      }
+    }
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+  }
+
   const contentType = response.headers.get("content-type") || "";
   const payload = contentType.includes("application/json")
     ? await response.json()
