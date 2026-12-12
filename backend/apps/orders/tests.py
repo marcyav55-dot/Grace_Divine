@@ -51,7 +51,7 @@ class OrderWriteProtectionTests(APITestCase):
         Order.objects.create(user=other, total_price=Decimal("10.00"))
         response = self.client.get("/api/orders/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["count"], 0)
+        self.assertEqual(len(response.data), 0)
 
     def test_order_rejects_services_and_missing_products(self):
         response = self.client.post(
