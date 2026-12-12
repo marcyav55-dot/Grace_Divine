@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const API_BASE_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:8000" : "")).replace(/\/$/, "");
 
 async function request(endpoint, { method = "GET", body, headers = {} } = {}, allowRefresh = true) {
   const token = typeof localStorage !== "undefined"
