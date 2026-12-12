@@ -18,8 +18,6 @@ import Recherche from "./pages/Recherche";
 
 // ─── Composant racine de l'application ──────────────────────────────────────
 export default function App() {
-  console.log("App rendered");
-
   return (
     <AuthProvider>
       <div
