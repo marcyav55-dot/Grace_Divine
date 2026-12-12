@@ -78,11 +78,13 @@ export default function ProductCard({ product, onAdd, isAdded }) {
       <div className="product-card-body">
         <h3 className="product-title">{product.name}</h3>
 
-        <div className="product-rating-row">
-          <Stars rating={product.rating} />
-          <span className="product-rating-value">{product.rating}/5</span>
-          <span className="product-reviews-count">({product.reviewsCount} avis)</span>
-        </div>
+        {product.rating != null && Number.isFinite(Number(product.rating)) && (
+          <div className="product-rating-row">
+            <Stars rating={Number(product.rating)} />
+            <span className="product-rating-value">{Number(product.rating).toFixed(1)}/5</span>
+            {product.reviews_count != null && <span className="product-reviews-count">({product.reviews_count} avis)</span>}
+          </div>
+        )}
 
         <div className="product-price-row">
           <span className="product-price">{priceUSD} $</span>
@@ -91,14 +93,16 @@ export default function ProductCard({ product, onAdd, isAdded }) {
 
         <p className="product-desc">{product.description}</p>
 
-        <div className="product-meta-row">
-          <span className={`product-stock ${product.inStock ? "in-stock" : "out-stock"}`}>
-            {product.inStock ? "✅ En stock" : "⏳ Rupture temporaire"}
-          </span>
-          {product.fastDelivery && (
-            <span className="product-delivery">🚚 Livraison rapide</span>
-          )}
-        </div>
+        {(product.in_stock != null || product.fast_delivery != null) && (
+          <div className="product-meta-row">
+            {product.in_stock != null && (
+              <span className={`product-stock ${product.in_stock ? "in-stock" : "out-stock"}`}>
+                {product.in_stock ? "✅ En stock" : "⏳ Rupture temporaire"}
+              </span>
+            )}
+            {product.fast_delivery && <span className="product-delivery">🚚 Livraison rapide</span>}
+          </div>
+        )}
 
         <div className="product-actions">
           <button
@@ -112,7 +116,7 @@ export default function ProductCard({ product, onAdd, isAdded }) {
           <button
             className={`product-btn product-btn-primary ${isAdded ? "is-added" : ""}`}
             onClick={() => onAdd(product)}
-            disabled={!product.inStock}
+            disabled={product.in_stock === false}
           >
             {isAdded ? "✓ Ajouté au panier" : "🛒 Ajouter au panier"}
           </button>
